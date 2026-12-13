@@ -12,8 +12,8 @@ async function bootstrap(): Promise<void> {
   logger.info('Connected to MongoDB');
 
   const app = createApp(env);
-  const server = app.listen(env.PORT, () => {
-    logger.info({ port: env.PORT }, 'API server listening');
+  const server = app.listen(env.PORT, '0.0.0.0', () => {
+    logger.info({ host: '0.0.0.0', port: env.PORT }, 'API server listening');
   });
 
   const shutdown = async (signal: string) => {
