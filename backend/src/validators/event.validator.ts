@@ -2,15 +2,32 @@ import { z } from 'zod';
 import { EVENT_CATEGORIES } from '../constants/events';
 
 const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_DATETIME_WITH_TZ_REGEX =
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function isValidIsoDateOnly(dateOnly: string): Date | null {
+  const candidate = new Date(`${dateOnly}T00:00:00.000Z`);
+  if (Number.isNaN(candidate.getTime())) {
+    return null;
+  }
+  // Reject calendar rollovers such as 2026-02-31
+  return candidate.toISOString().startsWith(dateOnly) ? candidate : null;
+}
 
 function parseDateInput(raw: string, boundary: 'start' | 'end'): Date | null {
   const trimmed = raw.trim();
   if (DATE_ONLY_REGEX.test(trimmed)) {
+    const validDay = isValidIsoDateOnly(trimmed);
+    if (!validDay) {
+      return null;
+    }
     const suffix = boundary === 'start' ? 'T00:00:00.000Z' : 'T23:59:59.999Z';
-    const parsed = new Date(`${trimmed}${suffix}`);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
+    return new Date(`${trimmed}${suffix}`);
   }
 
+  if (!ISO_DATETIME_WITH_TZ_REGEX.test(trimmed)) {
+    return null;
+  }
   const parsed = new Date(trimmed);
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
@@ -18,8 +35,8 @@ function parseDateInput(raw: string, boundary: 'start' | 'end'): Date | null {
 const isoDateTimeSchema = z
   .string()
   .trim()
-  .refine((val) => !Number.isNaN(Date.parse(val)), {
-    message: 'Must be a valid ISO-8601 date/time string',
+  .refine((val) => ISO_DATETIME_WITH_TZ_REGEX.test(val) && !Number.isNaN(Date.parse(val)), {
+    message: 'Must be a valid ISO-8601 UTC/offset date/time string (e.g. 2026-12-20T18:00:00Z)',
   })
   .transform((val) => new Date(val));
 

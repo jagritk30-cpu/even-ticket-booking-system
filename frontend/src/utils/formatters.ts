@@ -14,6 +14,10 @@ export function formatCurrency(amount: number): string {
   return currencyFormatter.format(amount);
 }
 
+export function calculateTotalPrice(unitPrice: number, quantity: number): number {
+  return (Math.round(unitPrice * 100) * quantity) / 100;
+}
+
 export function formatEventDateTime(isoString: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {

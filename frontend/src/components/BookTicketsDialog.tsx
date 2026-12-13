@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { bookTickets } from '../api/bookingsApi';
 import { translateApiError } from '../api/client';
 import type { BookingItem, EventItem } from '../types/api';
-import { formatCurrency, formatEventDateTime } from '../utils/formatters';
+import { calculateTotalPrice, formatCurrency, formatEventDateTime } from '../utils/formatters';
 import { FormField } from './FormField';
 import { ModalDialog } from './ModalDialog';
 import { ErrorBanner } from './StatusFeedback';
@@ -71,7 +71,7 @@ export function BookTicketsDialog({ event, onClose, onSuccess }: BookTicketsDial
   const numericTickets = Number(rawTickets);
   const validPreviewCount =
     Number.isInteger(numericTickets) && numericTickets >= 1 ? numericTickets : 0;
-  const totalPreview = event ? (Math.round(event.ticketPrice * 100) * validPreviewCount) / 100 : 0;
+  const totalPreview = event ? calculateTotalPrice(event.ticketPrice, validPreviewCount) : 0;
 
   const onSubmit = (values: FormValues) => {
     mutation.mutate(values.tickets);

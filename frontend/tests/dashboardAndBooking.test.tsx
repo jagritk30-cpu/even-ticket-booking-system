@@ -95,8 +95,15 @@ describe('Dashboard, Search Filters & Booking Flow', () => {
       /minimum price cannot exceed maximum price/i,
     );
 
-    await user.clear(screen.getByLabelText(/min price/i));
-    await user.clear(screen.getByLabelText(/max price/i));
+    await user.click(screen.getByRole('button', { name: /clear filters/i }));
+
+    await user.type(screen.getByLabelText(/from date/i), '2027-05-10');
+    await user.type(screen.getByLabelText(/to date/i), '2027-05-01');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /start date cannot be later than end date/i,
+    );
+
+    await user.click(screen.getByRole('button', { name: /clear filters/i }));
     await user.type(screen.getByLabelText(/event name/i), 'Jazz');
 
     await waitFor(() => {

@@ -72,10 +72,8 @@ export class MongooseEventRepository implements EventRepository {
   async searchUpcoming(filters: SearchEventsQuery, now: Date): Promise<EventDTO[]> {
     const query: FilterQuery<EventDocument> = {};
 
-    const minDate = filters.startDate && filters.startDate > now ? filters.startDate : now;
-    const dateFilter: { $gt?: Date; $gte?: Date; $lte?: Date } = filters.startDate
-      ? { $gte: minDate }
-      : { $gt: now };
+    const dateFilter: { $gt?: Date; $gte?: Date; $lte?: Date } =
+      filters.startDate && filters.startDate > now ? { $gte: filters.startDate } : { $gt: now };
 
     if (filters.endDate) {
       dateFilter.$lte = filters.endDate;

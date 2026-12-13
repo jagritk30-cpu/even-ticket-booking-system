@@ -72,7 +72,8 @@ describe('Authentication & Role-Aware Navigation', () => {
     });
   });
 
-  it('renders Admin Console link when signed in as admin', async () => {
+  it('renders Admin Console link when signed in as admin and supports sign out + mobile menu', async () => {
+    const user = userEvent.setup();
     const fetchMock = stubFetch();
     fetchMock.mockResolvedValueOnce(mockJsonResponse(200, { events: [] }));
     seedTestSession({ id: 'a1', name: 'Admin', email: 'admin@example.com', role: 'admin' });
@@ -80,5 +81,13 @@ describe('Authentication & Role-Aware Navigation', () => {
     renderApp('/');
 
     expect(await screen.findByRole('link', { name: /admin console/i })).toBeInTheDocument();
+
+    const menuButton = screen.getByRole('button', { name: /toggle navigation menu/i });
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    await user.click(menuButton);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(screen.getAllByRole('button', { name: /sign out/i })[0]);
+    expect(await screen.findByRole('heading', { name: /sign in/i })).toBeInTheDocument();
   });
 });

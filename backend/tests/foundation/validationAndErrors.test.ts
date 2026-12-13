@@ -34,6 +34,10 @@ describe('Validation & Error Middleware Foundation', () => {
       throw new Error('Sensitive internal DB failure');
     });
 
+    app.get('/test-dup-code', (_req, _res, next) => {
+      next({ code: 11000, keyPattern: { eventCode: 1 } });
+    });
+
     app.use(createErrorHandler(logger));
     return app;
   }
@@ -89,6 +93,15 @@ describe('Validation & Error Middleware Foundation', () => {
         message: 'An unexpected internal error occurred',
       },
     });
+  });
+
+  it('maps MongoDB duplicate-key 11000 errors on eventCode to 409 DUPLICATE_EVENT_CODE', async () => {
+    const app = buildTestApp();
+
+    const res = await request(app).get('/test-dup-code');
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.code).toBe('DUPLICATE_EVENT_CODE');
   });
 
   it('parseEnv fails fast when required non-test variables are missing', () => {

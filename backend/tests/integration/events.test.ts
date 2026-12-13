@@ -340,6 +340,27 @@ describe('Events API Integration (TDD)', () => {
         .query({ startDate: 'not-a-date' })
         .set('Authorization', `Bearer ${userToken}`);
       expect(badDateFormat.status).toBe(400);
+
+      const impossibleDate = await request(app)
+        .get('/api/events/search')
+        .query({ startDate: '2026-02-31' })
+        .set('Authorization', `Bearer ${userToken}`);
+      expect(impossibleDate.status).toBe(400);
+
+      const naiveDatetime = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({
+          eventCode: 'TZ-ERR',
+          name: 'Naive Timestamp',
+          venue: 'Hall',
+          category: 'concert',
+          dateTime: '2026-12-25T18:00:00',
+          ticketPrice: 25,
+          seatsAvailable: 10,
+        });
+      expect(naiveDatetime.status).toBe(400);
+      expect(naiveDatetime.body.error.code).toBe('VALIDATION_ERROR');
     });
   });
 

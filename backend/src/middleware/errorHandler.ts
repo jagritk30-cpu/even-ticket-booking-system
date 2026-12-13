@@ -87,9 +87,15 @@ export function createErrorHandler(logger: Logger) {
 
     if (isDuplicateKeyError(err)) {
       const duplicateField = err.keyPattern ? Object.keys(err.keyPattern)[0] : undefined;
+      const code =
+        duplicateField === 'email'
+          ? 'DUPLICATE_EMAIL'
+          : duplicateField === 'eventCode'
+            ? 'DUPLICATE_EVENT_CODE'
+            : 'DUPLICATE_RESOURCE';
       res.status(409).json({
         error: {
-          code: 'DUPLICATE_RESOURCE',
+          code,
           message: duplicateField
             ? `A record with that ${duplicateField} already exists`
             : 'Duplicate resource conflict',

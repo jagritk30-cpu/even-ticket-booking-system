@@ -170,4 +170,70 @@ describe('My Bookings & Admin Management Flows', () => {
       /cannot be deleted because it has existing booking history/i,
     );
   });
+
+  it('allows admin to create and edit events via modal form and surfaces duplicate eventCode errors', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch();
+    const createdEvent: EventItem = {
+      id: 'e-new',
+      eventCode: 'NEW-2027',
+      name: 'Future Summit',
+      venue: 'Tech Center',
+      category: 'conference',
+      dateTime: futureIso(20),
+      ticketPrice: 120,
+      seatsAvailable: 100,
+    };
+
+    fetchMock
+      .mockResolvedValueOnce(mockJsonResponse(200, { events: [] }))
+      .mockResolvedValueOnce(
+        mockJsonResponse(409, {
+          error: { code: 'DUPLICATE_EVENT_CODE', message: 'Duplicate event code' },
+        }),
+      )
+      .mockResolvedValueOnce(mockJsonResponse(201, { event: createdEvent }))
+      .mockResolvedValueOnce(mockJsonResponse(200, { events: [createdEvent] }))
+      .mockResolvedValueOnce(
+        mockJsonResponse(200, { event: { ...createdEvent, name: 'Future Summit Revised' } }),
+      )
+      .mockResolvedValueOnce(
+        mockJsonResponse(200, { events: [{ ...createdEvent, name: 'Future Summit Revised' }] }),
+      );
+
+    seedTestSession({ id: 'a1', name: 'Admin', email: 'admin@example.com', role: 'admin' });
+    renderApp('/admin');
+
+    await user.click(await screen.findByRole('button', { name: /\+ create event/i }));
+
+    await user.type(screen.getByLabelText(/event code/i), 'new-2027');
+    await user.type(screen.getByLabelText(/event name/i), 'Future Summit');
+    await user.type(screen.getByLabelText(/venue/i), 'Tech Center');
+    await user.selectOptions(screen.getByLabelText(/category/i), 'conference');
+    await user.type(screen.getByLabelText(/date & time/i), '2027-06-15T18:00');
+    await user.clear(screen.getByLabelText(/ticket price/i));
+    await user.type(screen.getByLabelText(/ticket price/i), '120');
+    await user.clear(screen.getByLabelText(/seats available/i));
+    await user.type(screen.getByLabelText(/seats available/i), '100');
+
+    // First submit shows 409 duplicate code error
+    await user.click(screen.getByRole('button', { name: /^create event$/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/event code is already in use/i);
+
+    // Second submit succeeds
+    await user.click(screen.getByRole('button', { name: /^create event$/i }));
+    expect(await screen.findByRole('status')).toHaveTextContent(/created event "future summit"/i);
+
+    // Edit the created event
+    const editButtons = await screen.findAllByRole('button', { name: /edit future summit/i });
+    await user.click(editButtons[0]);
+    const nameInput = await screen.findByLabelText(/event name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Future Summit Revised');
+    await user.click(screen.getByRole('button', { name: /save changes/i }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      /updated event "future summit revised"/i,
+    );
+  });
 });

@@ -93,7 +93,7 @@ _(Final UI screenshots will be added in `screenshots/` once frontend features ar
 
 ## Test Report
 
-_(Generated test and coverage reports will be documented here once feature suites are complete.)_
+See [`reports/test-report.md`](./reports/test-report.md) for verified commands, test counts (**47 backend tests** against MongoDB `rs0` + **12 frontend tests**), v8 coverage (**90.86%** backend / **95.40%** frontend statements), and known limitations.
 
 ## My AI Usage
 
