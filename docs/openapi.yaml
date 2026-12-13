@@ -210,6 +210,66 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Event'
+    BookTicketsRequest:
+      type: object
+      required: [tickets]
+      additionalProperties: false
+      properties:
+        tickets:
+          type: integer
+          minimum: 1
+    Booking:
+      type: object
+      required:
+        - id
+        - user
+        - event
+        - tickets
+        - ticketPriceAtBooking
+        - totalPrice
+        - bookedAt
+        - status
+        - cancelledAt
+      properties:
+        id:
+          type: string
+        user:
+          type: string
+        event:
+          $ref: '#/components/schemas/Event'
+        tickets:
+          type: integer
+          minimum: 1
+        ticketPriceAtBooking:
+          type: number
+          minimum: 0
+        totalPrice:
+          type: number
+          minimum: 0
+        bookedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [confirmed, cancelled]
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+    BookingResponse:
+      type: object
+      required: [booking]
+      properties:
+        booking:
+          $ref: '#/components/schemas/Booking'
+    BookingsListResponse:
+      type: object
+      required: [bookings]
+      properties:
+        bookings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
 paths:
   /api/health:
     get:
@@ -483,7 +543,7 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/events/{id}/book:
     post:
-      summary: Book tickets atomically for an upcoming event (planned)
+      summary: Book tickets atomically for an upcoming event
       tags: [Bookings]
       security:
         - BearerAuth: []
@@ -493,9 +553,43 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookTicketsRequest'
       responses:
-        '501':
-          description: Planned in Milestone 3
+        '201':
+          description: Booking confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponse'
+        '400':
+          description: Invalid ticket count or event already started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Insufficient seats available
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/events/{id}/add-seats:
     post:
       summary: Add positive whole-number seats to an event (Admin only)
@@ -541,16 +635,26 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/bookings/me:
     get:
-      summary: List bookings for the authenticated user (planned)
+      summary: List bookings for the authenticated user
       tags: [Bookings]
       security:
         - BearerAuth: []
       responses:
-        '501':
-          description: Planned in Milestone 3
+        '200':
+          description: User bookings ordered newest first
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingsListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/bookings/{id}/cancel:
     post:
-      summary: Cancel a confirmed booking before event start (planned)
+      summary: Cancel a confirmed booking before event start and restore seats
       tags: [Bookings]
       security:
         - BearerAuth: []
@@ -561,5 +665,39 @@ paths:
           schema:
             type: string
       responses:
-        '501':
-          description: Planned in Milestone 3
+        '200':
+          description: Booking cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponse'
+        '400':
+          description: Event has already started or invalid booking ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden (not the booking owner)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Booking already cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

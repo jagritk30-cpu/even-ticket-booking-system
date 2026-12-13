@@ -4,6 +4,7 @@ import { BookingModel } from '../models/booking.model';
 import { type EventDocument, EventModel } from '../models/event.model';
 import { escapeRegex } from '../utils/regex';
 import type { SearchEventsQuery } from '../validators/event.validator';
+import { toEventDTO } from './mappers';
 
 export interface CreateEventRecordInput {
   eventCode: string;
@@ -36,28 +37,6 @@ export interface EventRepository {
   deleteById(id: string): Promise<boolean>;
   addSeats(id: string, seats: number): Promise<EventDTO | null>;
   hasBookings(eventId: string): Promise<boolean>;
-}
-
-function toEventDTO(doc: {
-  _id: unknown;
-  eventCode: string;
-  name: string;
-  venue: string;
-  category: EventCategory;
-  dateTime: Date;
-  ticketPrice: number;
-  seatsAvailable: number;
-}): EventDTO {
-  return {
-    id: String(doc._id),
-    eventCode: doc.eventCode,
-    name: doc.name,
-    venue: doc.venue,
-    category: doc.category,
-    dateTime: doc.dateTime.toISOString(),
-    ticketPrice: doc.ticketPrice,
-    seatsAvailable: doc.seatsAvailable,
-  };
 }
 
 export class MongooseEventRepository implements EventRepository {
