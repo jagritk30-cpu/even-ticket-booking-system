@@ -27,7 +27,7 @@ This guide covers deploying the **Event Ticket Booking System** using MongoDB At
 
 1. Connect your Git repository in Render and select **New Blueprint Instance** (or create a Web Service manually).
 2. Configuration:
-   - **Build Command:** `npm ci && npm run build --workspace=backend`
+   - **Build Command:** `npm ci --include=dev && npm run build --workspace=backend`
    - **Start Command:** `npm start --workspace=backend`
    - **Health Check Path:** `/api/health`
 3. Set the required environment variables in Render (never commit secrets):
