@@ -38,7 +38,15 @@ Full-stack MERN (**MongoDB, Express, React, Node.js + TypeScript**) Event Ticket
    npm run db:up
    ```
 
-4. **Run development servers:**
+4. **Seed a development-only admin account (optional/local dev):**
+
+   ```bash
+   npm run seed:admin
+   ```
+
+   Reads `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` from `backend/.env`. Refuses to run when `NODE_ENV=production` and never promotes existing standard user accounts.
+
+5. **Run development servers:**
 
    ```bash
    npm run dev:backend
