@@ -1,0 +1,192 @@
+openapi: 3.1.0
+info:
+  title: Event Ticket Booking System API
+  version: 0.1.0
+  description: |
+    RESTful API specification for the TDD Kata Event Ticket Booking System.
+    Foundation skeleton defining health, error envelope, security scheme, and planned endpoints.
+servers:
+  - url: http://localhost:4000
+    description: Local development server
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ErrorDetail:
+      type: object
+      required: [message]
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorDetail'
+    HealthResponse:
+      type: object
+      required: [status, service, timestamp, database]
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: event-ticket-booking-api
+        timestamp:
+          type: string
+          format: date-time
+        database:
+          type: string
+          enum: [disconnected, connected, connecting, disconnecting, unknown]
+paths:
+  /api/health:
+    get:
+      summary: Service health check
+      tags: [Health]
+      responses:
+        '200':
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/auth/register:
+    post:
+      summary: Register a new standard user (planned)
+      tags: [Auth]
+      responses:
+        '501':
+          description: Planned in Milestone 1
+  /api/auth/login:
+    post:
+      summary: Authenticate user and return JWT (planned)
+      tags: [Auth]
+      responses:
+        '501':
+          description: Planned in Milestone 1
+  /api/events:
+    get:
+      summary: List all upcoming events (planned)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      responses:
+        '501':
+          description: Planned in Milestone 2
+    post:
+      summary: Create a new event - Admin only (planned)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      responses:
+        '501':
+          description: Planned in Milestone 2
+  /api/events/search:
+    get:
+      summary: Search upcoming events by name, venue, category, date range, or price range (planned)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      responses:
+        '501':
+          description: Planned in Milestone 2
+  /api/events/{id}:
+    put:
+      summary: Update an event - Admin only (planned)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '501':
+          description: Planned in Milestone 2
+    delete:
+      summary: Delete an event - Admin only (planned)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '501':
+          description: Planned in Milestone 2
+  /api/events/{id}/book:
+    post:
+      summary: Book tickets atomically for an upcoming event (planned)
+      tags: [Bookings]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '501':
+          description: Planned in Milestone 3
+  /api/events/{id}/add-seats:
+    post:
+      summary: Add seats to an event - Admin only (planned)
+      tags: [Events]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '501':
+          description: Planned in Milestone 2
+  /api/bookings/me:
+    get:
+      summary: List bookings for the authenticated user (planned)
+      tags: [Bookings]
+      security:
+        - BearerAuth: []
+      responses:
+        '501':
+          description: Planned in Milestone 3
+  /api/bookings/{id}/cancel:
+    post:
+      summary: Cancel a confirmed booking before event start (planned)
+      tags: [Bookings]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '501':
+          description: Planned in Milestone 3
