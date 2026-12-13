@@ -13,3 +13,4 @@ All decisions below govern the **Event Ticket Booking System** built from the of
 | [007](./007-utc-date-handling.md)                            | UTC Date & Time Handling                              | Accepted |
 | [008](./008-validation-errors-security-and-observability.md) | API Validation, Error Shape, Security & Logging       | Accepted |
 | [009](./009-frontend-architecture-and-a11y.md)               | React Architecture, State, Validation & Accessibility | Accepted |
+| [010](./010-event-deletion-policy.md)                        | Event Deletion Audit-Integrity Policy                 | Accepted |

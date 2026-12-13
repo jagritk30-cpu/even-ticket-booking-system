@@ -6,11 +6,15 @@ import pinoHttp from 'pino-http';
 import type { AppEnv } from './config/env';
 import { createLogger } from './config/logger';
 import { AuthController } from './controllers/auth.controller';
+import { EventController } from './controllers/event.controller';
 import { createErrorHandler, notFoundHandler } from './middleware/errorHandler';
+import { MongooseEventRepository } from './repositories/event.repository';
 import { MongooseUserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
+import { createEventRouter } from './routes/event.routes';
 import { healthRouter } from './routes/health.routes';
 import { AuthService } from './services/auth.service';
+import { EventService } from './services/event.service';
 
 /**
  * Builds the Express application instance without binding a network port,
@@ -55,8 +59,13 @@ export function createApp(env: AppEnv): Express {
   const authService = new AuthService(userRepository, env);
   const authController = new AuthController(authService);
 
+  const eventRepository = new MongooseEventRepository();
+  const eventService = new EventService(eventRepository);
+  const eventController = new EventController(eventService);
+
   app.use('/api', healthRouter);
   app.use('/api/auth', createAuthRouter(authController, env));
+  app.use('/api/events', createEventRouter(eventController, env));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler(logger));

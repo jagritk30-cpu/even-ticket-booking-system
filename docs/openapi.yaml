@@ -104,6 +104,112 @@ components:
         password:
           type: string
           minLength: 1
+    Event:
+      type: object
+      required:
+        - id
+        - eventCode
+        - name
+        - venue
+        - category
+        - dateTime
+        - ticketPrice
+        - seatsAvailable
+      properties:
+        id:
+          type: string
+        eventCode:
+          type: string
+        name:
+          type: string
+        venue:
+          type: string
+        category:
+          type: string
+          enum: [concert, conference, sports, theatre, other]
+        dateTime:
+          type: string
+          format: date-time
+        ticketPrice:
+          type: number
+          minimum: 0
+        seatsAvailable:
+          type: integer
+          minimum: 0
+    CreateEventRequest:
+      type: object
+      required:
+        - eventCode
+        - name
+        - venue
+        - category
+        - dateTime
+        - ticketPrice
+        - seatsAvailable
+      additionalProperties: false
+      properties:
+        eventCode:
+          type: string
+        name:
+          type: string
+        venue:
+          type: string
+        category:
+          type: string
+          enum: [concert, conference, sports, theatre, other]
+        dateTime:
+          type: string
+          format: date-time
+        ticketPrice:
+          type: number
+          minimum: 0
+        seatsAvailable:
+          type: integer
+          minimum: 0
+    UpdateEventRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        eventCode:
+          type: string
+        name:
+          type: string
+        venue:
+          type: string
+        category:
+          type: string
+          enum: [concert, conference, sports, theatre, other]
+        dateTime:
+          type: string
+          format: date-time
+        ticketPrice:
+          type: number
+          minimum: 0
+        seatsAvailable:
+          type: integer
+          minimum: 0
+    AddSeatsRequest:
+      type: object
+      required: [seats]
+      additionalProperties: false
+      properties:
+        seats:
+          type: integer
+          minimum: 1
+    EventResponse:
+      type: object
+      required: [event]
+      properties:
+        event:
+          $ref: '#/components/schemas/Event'
+    EventsListResponse:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/Event'
 paths:
   /api/health:
     get:
@@ -176,33 +282,127 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
   /api/events:
     get:
-      summary: List all upcoming events (planned)
+      summary: List all upcoming events sorted deterministically by dateTime ascending
       tags: [Events]
       security:
         - BearerAuth: []
       responses:
-        '501':
-          description: Planned in Milestone 2
+        '200':
+          description: Upcoming events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventsListResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     post:
-      summary: Create a new event - Admin only (planned)
+      summary: Create a new event (Admin only)
       tags: [Events]
       security:
         - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEventRequest'
       responses:
-        '501':
-          description: Planned in Milestone 2
+        '201':
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '400':
+          description: Validation error or past event date
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden (Admin required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Duplicate eventCode
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/events/search:
     get:
-      summary: Search upcoming events by name, venue, category, date range, or price range (planned)
+      summary: Search upcoming events by name, venue, category, date range, or price range
       tags: [Events]
       security:
         - BearerAuth: []
+      parameters:
+        - name: name
+          in: query
+          schema:
+            type: string
+        - name: venue
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [concert, conference, sports, theatre, other]
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
       responses:
-        '501':
-          description: Planned in Milestone 2
+        '200':
+          description: Matching upcoming events
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventsListResponse'
+        '400':
+          description: Invalid query or range
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/events/{id}:
     put:
-      summary: Update an event - Admin only (planned)
+      summary: Update an event (Admin only)
       tags: [Events]
       security:
         - BearerAuth: []
@@ -212,11 +412,45 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEventRequest'
       responses:
-        '501':
-          description: Planned in Milestone 2
+        '200':
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '400':
+          description: Validation error or invalid ID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden (Admin required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Duplicate eventCode
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     delete:
-      summary: Delete an event - Admin only (planned)
+      summary: Delete an event without booking history (Admin only)
       tags: [Events]
       security:
         - BearerAuth: []
@@ -227,8 +461,26 @@ paths:
           schema:
             type: string
       responses:
-        '501':
-          description: Planned in Milestone 2
+        '200':
+          description: Event deleted
+        '403':
+          description: Forbidden (Admin required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Event has existing booking history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/events/{id}/book:
     post:
       summary: Book tickets atomically for an upcoming event (planned)
@@ -246,7 +498,7 @@ paths:
           description: Planned in Milestone 3
   /api/events/{id}/add-seats:
     post:
-      summary: Add seats to an event - Admin only (planned)
+      summary: Add positive whole-number seats to an event (Admin only)
       tags: [Events]
       security:
         - BearerAuth: []
@@ -256,9 +508,37 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddSeatsRequest'
       responses:
-        '501':
-          description: Planned in Milestone 2
+        '200':
+          description: Seats added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Forbidden (Admin required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Event not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /api/bookings/me:
     get:
       summary: List bookings for the authenticated user (planned)

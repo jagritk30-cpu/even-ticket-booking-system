@@ -16,7 +16,7 @@ describe('Authentication & Authorization Integration (TDD)', () => {
   const app = createApp(env);
 
   beforeAll(async () => {
-    await connectTestDb();
+    await connectTestDb('auth');
     await UserModel.syncIndexes();
   });
 
