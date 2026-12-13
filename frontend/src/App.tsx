@@ -1,26 +1,48 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { RedirectIfAuthenticated, RequireAdmin, RequireAuth } from './components/ProtectedRoute';
+import { AuthProvider } from './context/AuthContext';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
+import { RegisterPage } from './pages/RegisterPage';
+
 export function App() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <h1 className="text-xl font-semibold tracking-tight text-slate-900">
-            Event Ticket Booking System
-          </h1>
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-            Foundation Ready
-          </span>
-        </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-10">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="text-lg font-medium text-slate-900">Workspace Initialized</h2>
-          <p className="mt-2 text-sm text-slate-600">
-            React, TypeScript, Vite, Tailwind CSS, and Vitest are configured for TDD feature
-            implementation.
-          </p>
-        </section>
-      </main>
-    </div>
+    <AuthProvider>
+      <Layout>
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <RedirectIfAuthenticated>
+                <LoginPage />
+              </RedirectIfAuthenticated>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <RedirectIfAuthenticated>
+                <RegisterPage />
+              </RedirectIfAuthenticated>
+            }
+          />
+
+          <Route element={<RequireAuth />}>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/bookings" element={<MyBookingsPage />} />
+          </Route>
+
+          <Route element={<RequireAdmin />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Layout>
+    </AuthProvider>
   );
 }
 
