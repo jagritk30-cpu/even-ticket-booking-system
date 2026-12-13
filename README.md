@@ -9,6 +9,7 @@ Full-stack MERN (**MongoDB, Express, React, Node.js + TypeScript**) Event Ticket
 - **Database:** Persistent MongoDB 7 single-node replica set (`rs0`) via Docker Compose so multi-document ACID transactions and atomic conditional updates work identically locally, in CI, and in production.
 - **Architecture Decision Records:** See [`docs/adr/README.md`](./docs/adr/README.md).
 - **API Specification:** See [`docs/openapi.yaml`](./docs/openapi.yaml).
+- **Deployment Guide:** See [`docs/deployment.md`](./docs/deployment.md).
 
 ## Prerequisites
 
